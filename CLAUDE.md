@@ -2,8 +2,11 @@
 
 A Roblox multiplayer catapult game, managed with Rokit, Rojo, Selene, StyLua and Lune. Files are the source of truth.
 
-Read [docs/engineering-notes.md](docs/engineering-notes.md) before changing physics, network ownership, data stores,
-or testing through Studio.
+## Knowledge
+
+- [docs/roblox-kb/](docs/roblox-kb/README.md): general Roblox principles by subject, reusable in other projects. Read
+  the relevant file before working on that subject, and add new general learnings there.
+- [docs/catapult-debug-20261129.md](docs/catapult-debug-20261129.md): findings and known gaps specific to this game.
 
 ## Checks
 
