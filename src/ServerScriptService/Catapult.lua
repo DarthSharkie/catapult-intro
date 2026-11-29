@@ -52,13 +52,20 @@ function Catapult.new(player: Player, cframe: CFrame)
     self.launcherHinge = self.platform.Constraints.LauncherHinge
 
     self.launchButton = self.platform.LaunchButton.button
-    self.launchButton.ProximityPrompt.Triggered:Connect(function(...)
+    self:ConnectOwnerPrompt(self.launchButton.ProximityPrompt, function(...)
         self:Launch(...)
     end)
 
     self.targetResetButton = self.platform.TargetResetButton.button
-    self.targetResetButton.ProximityPrompt.Triggered:Connect(function(...)
+    self:ConnectOwnerPrompt(self.targetResetButton.ProximityPrompt, function(...)
         targetPlatformResetEvent:Fire(...)
+    end)
+
+    -- only the owner may aim the catapult
+    local swivelDetector = self.platform.Catapult.Swivel.DragDetector_Swivel
+    swivelDetector.PermissionPolicy = Enum.DragDetectorPermissionPolicy.Scriptable
+    swivelDetector:SetPermissionPolicyFunction(function(dragger: Player)
+        return dragger == self.Owner
     end)
 
     self.reloadAttachment = self.platform.Catapult.Swivel.Armature.Att_Reload
@@ -67,11 +74,11 @@ function Catapult.new(player: Player, cframe: CFrame)
     self.springTension = SPRING_TENSION_INITAL_VALUE
     self.springTensionButton = self.platform.SpringTensionButton
     self.tensionIncreaseButton = self.springTensionButton.StrongButton
-    self.tensionIncreaseButton.ProximityPrompt.Triggered:Connect(function(...)
+    self:ConnectOwnerPrompt(self.tensionIncreaseButton.ProximityPrompt, function(...)
         self:IncreaseSpringTension(...)
     end)
     self.tensionDecreaseButton = self.springTensionButton.WeakButton
-    self.tensionDecreaseButton.ProximityPrompt.Triggered:Connect(function(...)
+    self:ConnectOwnerPrompt(self.tensionDecreaseButton.ProximityPrompt, function(...)
         self:DecreaseSpringTension(...)
     end)
     self.springConstraint = self.platform.Constraints.SpringConstraint
@@ -81,11 +88,11 @@ function Catapult.new(player: Player, cframe: CFrame)
     self.releaseAngle = RELEASE_ANGLE_INITIAL_VALUE
     self.angleButton = self.platform.AngleButton
     self.angleIncreaseButton = self.angleButton.HigherButton
-    self.angleIncreaseButton.ProximityPrompt.Triggered:Connect(function(...)
+    self:ConnectOwnerPrompt(self.angleIncreaseButton.ProximityPrompt, function(...)
         self:IncreaseReleaseAngle(...)
     end)
     self.angleDecreaseButton = self.angleButton.LowerButton
-    self.angleDecreaseButton.ProximityPrompt.Triggered:Connect(function(...)
+    self:ConnectOwnerPrompt(self.angleDecreaseButton.ProximityPrompt, function(...)
         self:DecreaseReleaseAngle(...)
     end)
     self.releaseAngleConstraint = self.platform.Constraints.LauncherHinge
@@ -117,6 +124,15 @@ function Catapult:GetSpawn(): Instance
     return self.platform.Spawn
 end
 
+-- Everyone can trigger a ProximityPrompt, so ignore all but the owner
+function Catapult:ConnectOwnerPrompt(prompt: ProximityPrompt, action: (Player) -> ())
+    prompt.Triggered:Connect(function(player: Player)
+        if player == self.Owner then
+            action(player)
+        end
+    end)
+end
+
 function Catapult:EnableLaunchPrompt(isEnabled: boolean)
     self.launchButton.ProximityPrompt.Enabled = isEnabled
 end
@@ -137,12 +153,14 @@ function Catapult:Unload()
 end
 
 function Catapult:Load(projectile: Projectile.Type, player: Player)
-    if self.payload then
+    if self.payload or player ~= self.Owner then
         return
     end
 
-    local function unloadFn()
-        self:Unload()
+    local function unloadFn(unloader: Player)
+        if unloader == self.Owner then
+            self:Unload()
+        end
     end
 
     self.payload = Projectile.launchable(projectile, player, CFrame.new(self.reloadAttachment.WorldPosition), unloadFn)

@@ -10,7 +10,16 @@ local catapultLaunchEvent = ServerScriptService:WaitForChild("CatapultLaunchEven
 local playerRecords: {[number]: PlayerRecord} = {}
 local blocksDestroyedValues: {[number]: IntValue} = {}
 local shotsFiredValues: {[number]: IntValue} = {}
-local PlayerData = DataStoreService:GetDataStore("PlayerData")
+-- only true once a player's stored record has been read successfully
+local canSave: {[number]: boolean} = {}
+
+-- GetDataStore throws in a place which has never been published; stats then last only for the session
+local hasDataStore, PlayerData = pcall(function()
+    return DataStoreService:GetDataStore("PlayerData")
+end)
+if not hasDataStore then
+    warn("DataStore unavailable, stats will not be saved: " .. tostring(PlayerData))
+end
 
 type PlayerRecord = {
     shotsFired: number,
@@ -27,6 +36,9 @@ end
 local LeaderboardService = {}
 
 local function LoadData(player: Player): (boolean, any)
+    if not hasDataStore then
+        return false, nil
+    end
     local success: boolean, result: any = pcall(function()
         return PlayerData:GetAsync(player.UserId)
     end)
@@ -36,9 +48,13 @@ local function LoadData(player: Player): (boolean, any)
     return success, result
 end
 
-local function SaveData(player: Player, data: PlayerRecord): boolean
+local function SaveData(player: Player): boolean
+    -- Never overwrite stored stats with the blank record used when loading fails
+    if not canSave[player.UserId] then
+        return false
+    end
     local success: boolean, result: any = pcall(function()
-        PlayerData:SetAsync(player.UserId, data)
+        PlayerData:SetAsync(player.UserId, playerRecords[player.UserId])
     end)
     if not success then
         warn(result)
@@ -47,10 +63,11 @@ local function SaveData(player: Player, data: PlayerRecord): boolean
 end
 
 function LeaderboardService.addPlayer(player: Player)
-
+    canSave[player.UserId] = nil
     local success: boolean, result: any = LoadData(player)
     local playerRecord: PlayerRecord = success and result :: PlayerRecord or newPlayerRecord()
     playerRecords[player.UserId] = playerRecord
+    canSave[player.UserId] = success
 
     local stats = player:FindFirstChild("leaderstats")
     if not stats then
@@ -81,25 +98,33 @@ end
 
 function LeaderboardService.removePlayer(player: Player)
     -- Don't remove from the table in case of failure; let OnClose try again
-    SaveData(player, playerRecords[player.UserId])
+    SaveData(player)
 
     blocksDestroyedValues[player.UserId] = nil
     shotsFiredValues[player.UserId] = nil
 end
 
 local function onCatapultLaunch(_payload, player: Player)
+    -- stats may still be loading
+    if not shotsFiredValues[player.UserId] then
+        return
+    end
     shotsFiredValues[player.UserId].Value += 1
     playerRecords[player.UserId].shotsFired += 1
 end
 
 function LeaderboardService.BlocksDestroyed(player: Player, count: number)
+    -- stats may still be loading
+    if not blocksDestroyedValues[player.UserId] then
+        return
+    end
     blocksDestroyedValues[player.UserId].Value += count
     playerRecords[player.UserId].blocksDestroyed += count
 end
 
 local function OnClose()
     for _, player in Players:GetPlayers() do
-        SaveData(player, playerRecords[player.UserId])
+        SaveData(player)
     end
 end
 

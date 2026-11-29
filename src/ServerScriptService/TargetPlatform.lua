@@ -48,12 +48,30 @@ function TargetPlatform.new(player: Player, slice: number)
     self.blocks.Parent = self.platform
 
     self.yStarts = {} :: {[string]: number}
+    -- released by StopWatching
+    self.heartbeat = nil :: RBXScriptConnection?
+    self.pendingReset = nil :: thread?
     self:SetupTargets(player)
 
     return self
 end
 
+function TargetPlatform:StopWatching()
+    local heartbeat: RBXScriptConnection? = self.heartbeat
+    if heartbeat then
+        heartbeat:Disconnect()
+        self.heartbeat = nil
+    end
+    local pendingReset: thread? = self.pendingReset
+    if pendingReset then
+        task.cancel(pendingReset)
+        self.pendingReset = nil
+    end
+end
+
 function TargetPlatform:Reset(player: Player)
+    self:StopWatching()
+    table.clear(self.yStarts)
     self.platform.Parent = nil
     if self.blocks then
         for _, block in self.blocks:GetChildren() do
@@ -133,7 +151,6 @@ function TargetPlatform:SetupTargets(player: Player)
         self.yStarts[part.Name] = part.CFrame.Y
     end
 
-    local knockedOver: RBXScriptConnection
     local function check()
         local blocksDestroyed = {}
         for blockName, startingY in self.yStarts do
@@ -149,16 +166,19 @@ function TargetPlatform:SetupTargets(player: Player)
             LeaderboardService.BlocksDestroyed(player, #blocksDestroyed)
         end
         if not next(self.yStarts) then
-            knockedOver:Disconnect()
-            task.delay(3, function()
+            self:StopWatching()
+            self.pendingReset = task.delay(3, function()
+                -- clear first, as a running thread cannot be cancelled by Reset
+                self.pendingReset = nil
                 self:Reset(player)
             end)
         end
     end
-    knockedOver = RunService.Heartbeat:Connect(check)
+    self.heartbeat = RunService.Heartbeat:Connect(check)
 end
 
 function TargetPlatform:Destroy()
+    self:StopWatching()
     self.platform:Destroy()
 end
 

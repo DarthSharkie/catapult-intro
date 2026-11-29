@@ -51,6 +51,11 @@ local function initialize(player: Player)
 
     LeaderboardService.addPlayer(player)
 
+    -- Loading stats yields, so the player may have left in the meantime
+    if player.Parent ~= Players then
+        return
+    end
+
     -- Ensure this happens after creating the Catapult, so the spawn point exists
     player.RespawnLocation = catapults[player.UserId]:GetSpawn()
     player:LoadCharacter()

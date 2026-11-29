@@ -61,7 +61,7 @@
                 "PaddingBottom": {"UDim": [0, 8]},
                 "PaddingLeft": {"UDim": [0, 8]},
                 "PaddingRight": {"UDim": [0, 8]},
-                "PaddingUp": {"UDim": [0, 8]}
+                "PaddingTop": {"UDim": [0, 8]}
             }
         },
         {
