@@ -27,12 +27,11 @@ local PROJECTILES = {
     Marble = CFrame.new(24.904, 2.04, 5.46),
     Leather = CFrame.new(24.33, 2.04, 9.82),
     -- right side
-     Plastic = CFrame.new(-24.097, 1.886, -2.53),
-     Rubber = CFrame.new(-24.999, 1.872, 1.98),
-     Rock = CFrame.new(-24.99, 1.862, 6.47),
-     Glass = CFrame.new(-24.190, 1.823, 10.986),
+    Plastic = CFrame.new(-24.097, 1.886, -2.53),
+    Rubber = CFrame.new(-24.999, 1.872, 1.98),
+    Rock = CFrame.new(-24.99, 1.862, 6.47),
+    Glass = CFrame.new(-24.190, 1.823, 10.986),
 }
-
 
 local Catapult = {}
 Catapult.__index = Catapult
@@ -110,7 +109,7 @@ function Catapult.new(player: Player, cframe: CFrame)
     self:EnableLaunchPrompt(false)
 
     -- Create template balls
-    self.projectiles = {} :: {[string]: Projectile.Type}
+    self.projectiles = {} :: { [string]: Projectile.Type }
     for material, projectileCFrame in PROJECTILES do
         local derivedCFrame = cframe * projectileCFrame
         self.projectiles[material] = Projectile.new(material, true, derivedCFrame)

@@ -7,11 +7,11 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local catapultLaunchEvent = ServerScriptService:WaitForChild("CatapultLaunchEvent")
 
 -- local data
-local playerRecords: {[number]: PlayerRecord} = {}
-local blocksDestroyedValues: {[number]: IntValue} = {}
-local shotsFiredValues: {[number]: IntValue} = {}
+local playerRecords: { [number]: PlayerRecord } = {}
+local blocksDestroyedValues: { [number]: IntValue } = {}
+local shotsFiredValues: { [number]: IntValue } = {}
 -- only true once a player's stored record has been read successfully
-local canSave: {[number]: boolean} = {}
+local canSave: { [number]: boolean } = {}
 
 -- Only a published experience has data stores, and Studio logs an error for asking without one,
 -- even inside a pcall.  Without a store, stats last only for the session.

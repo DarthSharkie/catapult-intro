@@ -8,7 +8,7 @@ type BoundingBox = {
 type Cylinder = {
     center: Vector3,
     radius: number,
-    height: number
+    height: number,
 }
 
 --[[Assumes axis-aligned cylinder with height in the Y direction]]
@@ -19,7 +19,7 @@ local function doCylindersIntersect(cylA: Cylinder, cylB: Cylinder): boolean
     local dy = math.abs(cylA.center.Y - cylB.center.Y)
     local combinedHalfSizeY = (cylA.height + cylB.height) / 2
 
-    return dx^2 + dz^2 <= (cylA.radius + cylB.radius)^2 and dy <= combinedHalfSizeY
+    return dx ^ 2 + dz ^ 2 <= (cylA.radius + cylB.radius) ^ 2 and dy <= combinedHalfSizeY
 end
 
 local function doBoxesIntersect(boxA: BoundingBox, boxB: BoundingBox): boolean

@@ -22,7 +22,7 @@ local X_SPACING = 7
 local Y_OFFSET_FLOOR = 9.907 -- Measured from in-game differences
 local Z_SPACING = 7
 local TARGET_WIDTH = 3
-local TARGET_HEIGHT_RANGE = {5, 22}
+local TARGET_HEIGHT_RANGE = { 5, 22 }
 local TARGET_DEPTH = 2
 local TARGET_PLATFORM_PADDING = Vector3.new(4, TARGET_HEIGHT_RANGE[2], 4)
 
@@ -47,7 +47,7 @@ function TargetPlatform.new(player: Player, slice: number)
     self.blocks.Name = "Blocks"
     self.blocks.Parent = self.platform
 
-    self.yStarts = {} :: {[string]: number}
+    self.yStarts = {} :: { [string]: number }
     -- released by StopWatching
     self.heartbeat = nil :: RBXScriptConnection?
     self.pendingReset = nil :: thread?
@@ -92,9 +92,9 @@ function TargetPlatform:SelectPosition()
         -- Generate platform coordinates
         local r = R_MIN + R_RANGE * math.random()
         local theta = TAU / SpawnPool.SIZE * (self.slice - 1 + math.random())
-        local x = r * math.sin(theta) + 60 * math.sin((2*self.slice - 1) / (2*SpawnPool.SIZE) * TAU)
+        local x = r * math.sin(theta) + 60 * math.sin((2 * self.slice - 1) / (2 * SpawnPool.SIZE) * TAU)
         local y = Y_MIN + Y_RANGE * math.random()
-        local z = r * math.cos(theta) + 60 * math.cos((2*self.slice - 1) / (2*SpawnPool.SIZE) * TAU)
+        local z = r * math.cos(theta) + 60 * math.cos((2 * self.slice - 1) / (2 * SpawnPool.SIZE) * TAU)
 
         -- Have the target face the origin
         local originFacingCFrame = CFrame.lookAt(Vector3.new(x, y, z), Vector3.new(0, y, 0))
@@ -113,14 +113,17 @@ function TargetPlatform:SelectPosition()
         -- Pad the platform assuming dimensions of target parts
         size += TARGET_PLATFORM_PADDING
 
-        local newCylinder = {center = center, radius = size.X / 2, height = size.Y}
+        local newCylinder = { center = center, radius = size.X / 2, height = size.Y }
         for _, existingPlatform in Workspace.ActiveTargetPlatforms:GetChildren() do
             if self.platform ~= existingPlatform then
                 local existingCFrame: CFrame, existingSize = existingPlatform:GetBoundingBox()
-                local existingCylinder = {center = existingCFrame.Position, radius = existingSize.X / 2, height = existingSize.Y}
+                local existingCylinder =
+                    { center = existingCFrame.Position, radius = existingSize.X / 2, height = existingSize.Y }
                 collision = Geometry.doCylindersIntersect(existingCylinder, newCylinder)
                 print(collision)
-                if collision then break end
+                if collision then
+                    break
+                end
             end
         end
     until not collision

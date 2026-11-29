@@ -80,7 +80,7 @@ function Projectile.launchable(projectile: Type, cframe: CFrame, unloadFn): Type
     prompt.ActionText = "Unload"
     prompt.KeyboardKeyCode = "U"
     prompt.Triggered:Connect(unloadFn)
-    
+
     p.Instance.Parent = Workspace.ActiveProjectiles
     -- same owner as the catapult arm which throws it
     p.Instance:SetNetworkOwner(nil)

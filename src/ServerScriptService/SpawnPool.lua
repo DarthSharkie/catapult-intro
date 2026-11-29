@@ -22,8 +22,8 @@ function SpawnPool.Init()
     dividerFolder.Parent = workspace
 
     for point = 1, SIZE do
-        local radial = ((point - 1) * 2 + 1)  -- e.g., 1, 3, 5, ...
-        local theta = radial / (2 * SIZE) * TAU  -- e.g., 1/12, 3/12, 5/12, etc.
+        local radial = ((point - 1) * 2 + 1) -- e.g., 1, 3, 5, ...
+        local theta = radial / (2 * SIZE) * TAU -- e.g., 1/12, 3/12, 5/12, etc.
         local spawnPosition = Vector3.new(R_DISTANCE * math.sin(theta), 0, R_DISTANCE * math.cos(theta))
         -- Continue outward from the center, but the catapult faces the "back" of the platform
         local spawnCFrame = CFrame.lookAt(spawnPosition, Vector3.zero) * CFrame.new(0, 14, 0)
@@ -45,7 +45,7 @@ function SpawnPool.Init()
         divider.Massless = true
         divider.CanCollide = true
         divider.Transparency = 0.75
-        divider.Color = Color3.new(0,0,0)
+        divider.Color = Color3.new(0, 0, 0)
         divider.Anchored = true
         local dividerTheta = (radial - 1) / (2 * SIZE) * TAU
         local dividerPosition = Vector3.new(250 * math.sin(dividerTheta), 250, 250 * math.cos(dividerTheta))
@@ -77,11 +77,11 @@ function SpawnPool.Return(player: Player)
     for point = 1, SIZE do
         if spawns[point].Owner == player then
             spawns[point].Owner = nil
-            local leftNeighborIndex = (point == 1) and SIZE or point - 1  -- ternary
+            local leftNeighborIndex = (point == 1) and SIZE or point - 1 -- ternary
             if spawns[leftNeighborIndex].Owner == nil then
                 dividers[point].Parent = ServerStorage.Dividers
             end
-            local rightNeighborIndex = (point == SIZE) and 1 or point + 1  -- ternary
+            local rightNeighborIndex = (point == SIZE) and 1 or point + 1 -- ternary
             if spawns[rightNeighborIndex].Owner == nil then
                 dividers[rightNeighborIndex].Parent = ServerStorage.Dividers
             end

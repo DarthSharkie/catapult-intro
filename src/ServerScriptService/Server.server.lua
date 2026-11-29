@@ -20,8 +20,7 @@ local targetPlatforms = {}
 -- Nix the baseplate
 workspace.Baseplate:Destroy()
 
-local function _onGameOver()
-end
+local function _onGameOver() end
 
 local function onTargetReset(player: Player)
     for _, targetPlatform in targetPlatforms[player.UserId] do
