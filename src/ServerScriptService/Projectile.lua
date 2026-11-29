@@ -1,12 +1,16 @@
 local Workspace = game:GetService("Workspace")
 local ServerStorage = game:GetService("ServerStorage")
 
+-- studs/s, negligible next to the speed of a launch
+local WAKE_SPEED = 2
+
 export type Type = {
     Instance: Instance,
     SetParent: (Instance) -> nil,
     SetTrigger: ((Type, Player) -> nil) -> nil,
     EnableTrigger: () -> nil,
     DisableTrigger: () -> nil,
+    Wake: () -> nil,
     Destroy: () -> nil,
 }
 
@@ -68,7 +72,7 @@ function Projectile:DisableTrigger()
     self.Instance.ProximityPrompt.Enabled = false
 end
 
-function Projectile.launchable(projectile: Type, player: Player, cframe: CFrame, unloadFn): Type 
+function Projectile.launchable(projectile: Type, cframe: CFrame, unloadFn): Type
     local p = Projectile.clone(projectile)
     p.Instance.Anchored = false
     p.Instance:PivotTo(cframe)
@@ -78,8 +82,15 @@ function Projectile.launchable(projectile: Type, player: Player, cframe: CFrame,
     prompt.Triggered:Connect(unloadFn)
     
     p.Instance.Parent = Workspace.ActiveProjectiles
-    p.Instance:SetNetworkOwner(player)
+    -- same owner as the catapult arm which throws it
+    p.Instance:SetNetworkOwner(nil)
     return p
+end
+
+-- A payload resting on the catapult arm falls asleep, and then holds the arm still even once
+-- the motor releases it.  A small impulse wakes the payload.
+function Projectile:Wake()
+    self.Instance:ApplyImpulse(Vector3.yAxis * self.Instance.AssemblyMass * WAKE_SPEED)
 end
 
 function Projectile:Destroy()

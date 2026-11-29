@@ -51,6 +51,10 @@ function Catapult.new(player: Player, cframe: CFrame)
     self.armature = self.platform.Catapult.Swivel.Armature
     self.launcherHinge = self.platform.Constraints.LauncherHinge
 
+    -- The server simulates the arm and its payload, so that it can wake the payload at launch.
+    -- Left on automatic ownership, the arm would be handed to the nearest player.
+    self.armature:SetNetworkOwner(nil)
+
     self.launchButton = self.platform.LaunchButton.button
     self:ConnectOwnerPrompt(self.launchButton.ProximityPrompt, function(...)
         self:Launch(...)
@@ -100,7 +104,6 @@ function Catapult.new(player: Player, cframe: CFrame)
 
     -- Other data
     self.payload = nil
-    self.lastArmatureNetworkOwner = nil
     self.launchAttempts = 0
 
     -- disable launch prompt as a ball has not been loaded
@@ -163,7 +166,7 @@ function Catapult:Load(projectile: Projectile.Type, player: Player)
         end
     end
 
-    self.payload = Projectile.launchable(projectile, player, CFrame.new(self.reloadAttachment.WorldPosition), unloadFn)
+    self.payload = Projectile.launchable(projectile, CFrame.new(self.reloadAttachment.WorldPosition), unloadFn)
 
     Workspace.Audio.Load:Play()
 
@@ -171,17 +174,6 @@ function Catapult:Load(projectile: Projectile.Type, player: Player)
     for _, projectileTemplate in self.projectiles do
         projectileTemplate:DisableTrigger()
     end
-end
-
-function Catapult:SetNetworkOwnerForLaunch(player: Player)
-    -- no need to keep setting network owner if it was already set to this player
-    if self.lastArmatureNetworkOwner and self.lastArmatureNetworkOwner == player then
-        return
-    end
-    self.lastArmatureNetworkOwner = player
-
-    -- ensure the armature physics are handled by the players client
-    self.armature:SetNetworkOwner(player)
 end
 
 function Catapult:Launch(player: Player)
@@ -192,9 +184,6 @@ function Catapult:Launch(player: Player)
     -- disable launch prompt
     self:EnableLaunchPrompt(false)
 
-    -- for a smooth launch, ensure the player owns the related objects
-    self:SetNetworkOwnerForLaunch(player)
-
     -- Move payload to active projectiles
     self.payload:DisableTrigger()
 
@@ -202,6 +191,7 @@ function Catapult:Launch(player: Player)
 
     -- remove torque to launch the catapult
     self.launcherHinge.MotorMaxTorque = 0
+    self.payload:Wake()
     Workspace.Audio.Launch:Play()
 
     local launchedProjectile = self.payload

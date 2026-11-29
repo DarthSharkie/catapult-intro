@@ -13,12 +13,18 @@ local shotsFiredValues: {[number]: IntValue} = {}
 -- only true once a player's stored record has been read successfully
 local canSave: {[number]: boolean} = {}
 
--- GetDataStore throws in a place which has never been published; stats then last only for the session
-local hasDataStore, PlayerData = pcall(function()
-    return DataStoreService:GetDataStore("PlayerData")
-end)
-if not hasDataStore then
-    warn("DataStore unavailable, stats will not be saved: " .. tostring(PlayerData))
+-- Only a published experience has data stores, and Studio logs an error for asking without one,
+-- even inside a pcall.  Without a store, stats last only for the session.
+local hasDataStore, PlayerData = false, nil :: any
+if game.GameId == 0 then
+    warn("Unpublished place, stats will not be saved")
+else
+    hasDataStore, PlayerData = pcall(function()
+        return DataStoreService:GetDataStore("PlayerData")
+    end)
+    if not hasDataStore then
+        warn("DataStore unavailable, stats will not be saved: " .. tostring(PlayerData))
+    end
 end
 
 type PlayerRecord = {

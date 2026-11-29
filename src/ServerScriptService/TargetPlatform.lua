@@ -145,8 +145,8 @@ function TargetPlatform:SetupTargets(player: Player)
         part.CanCollide = true
         part.Name = "BlockTarget" .. i
         part.Parent = self.blocks
-        -- ensure target parts physics are handled by the players client
-        part:SetNetworkOwner(player)
+        -- same owner as the projectiles which hit them
+        part:SetNetworkOwner(nil)
 
         self.yStarts[part.Name] = part.CFrame.Y
     end
