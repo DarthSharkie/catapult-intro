@@ -65,12 +65,12 @@ local function cleanup(player: Player)
     SpawnPool.Return(player)
 end
 
+-- Lighting needs to be in a separate thread
+coroutine.wrap(Lighting.tick)()
+
 -- TODO: Figure out if there's a better way to have LB connect to Catapult launch
 LeaderboardService.Init()
 SpawnPool.Init()
-
--- Lighting needs to be in a separate thread
-coroutine.wrap(Lighting.tick)()
 
 Players.PlayerAdded:Connect(function(player: Player)
     initialize(player)
