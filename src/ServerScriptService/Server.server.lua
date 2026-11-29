@@ -35,8 +35,8 @@ local function initialize(player: Player)
         local humanoid = character:FindFirstChild("Humanoid")
         if humanoid then
             humanoid.Died:Connect(function()
-                wait(3)
-                player:LoadCharacter()
+                task.wait(3)
+                player:LoadCharacterAsync()
             end)
         end
     end)
@@ -58,7 +58,7 @@ local function initialize(player: Player)
 
     -- Ensure this happens after creating the Catapult, so the spawn point exists
     player.RespawnLocation = catapults[player.UserId]:GetSpawn()
-    player:LoadCharacter()
+    player:LoadCharacterAsync()
 end
 
 local function cleanup(player: Player)

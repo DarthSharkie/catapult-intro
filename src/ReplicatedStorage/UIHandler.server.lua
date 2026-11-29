@@ -9,7 +9,6 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local completeGUI
-local resetButton
 
 local function enableUI(isEnabled: boolean)
 	completeGUI.Enabled = isEnabled

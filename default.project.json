@@ -21,7 +21,10 @@
     },
     "TextChatService": {
       "$className": "TextChatService",
-      "$path": "src/TextChatService"
+      "$path": "src/TextChatService",
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
     },
     "Workspace": {
       "$className": "Workspace",
