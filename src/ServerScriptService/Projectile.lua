@@ -4,6 +4,13 @@ local ServerStorage = game:GetService("ServerStorage")
 -- studs/s, negligible next to the speed of a launch
 local WAKE_SPEED = 2
 
+-- a launched payload is spent once it has stayed below REST_SPEED (studs/s) for REST_TIME (s)
+local REST_SPEED = 2
+local REST_TIME = 1.5
+-- caps the life (s) of a payload which does not settle, such as one rolling across the terrain
+local MAX_LIFETIME = 30
+local REST_POLL_INTERVAL = 0.25
+
 export type Type = {
     Instance: Instance,
     SetParent: (Instance) -> nil,
@@ -11,6 +18,7 @@ export type Type = {
     EnableTrigger: () -> nil,
     DisableTrigger: () -> nil,
     Wake: () -> nil,
+    DestroyWhenSpent: () -> nil,
     Destroy: () -> nil,
 }
 
@@ -91,6 +99,20 @@ end
 -- the motor releases it.  A small impulse wakes the payload.
 function Projectile:Wake()
     self.Instance:ApplyImpulse(Vector3.yAxis * self.Instance.AssemblyMass * WAKE_SPEED)
+end
+
+function Projectile:DestroyWhenSpent()
+    task.spawn(function()
+        local age, rest = 0, 0
+        -- the Parent is lost if the payload falls out of the world
+        while self.Instance.Parent and age < MAX_LIFETIME and rest < REST_TIME do
+            local elapsed = task.wait(REST_POLL_INTERVAL)
+            age += elapsed
+            local isStill = self.Instance.AssemblyLinearVelocity.Magnitude < REST_SPEED
+            rest = if isStill then rest + elapsed else 0
+        end
+        self:Destroy()
+    end)
 end
 
 function Projectile:Destroy()

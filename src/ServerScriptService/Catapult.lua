@@ -18,7 +18,6 @@ local RELEASE_ANGLE_QUANTUM = 5
 local MOTOR_MAX_TORQUE = 10000000
 local CATAPULT_LAUNCH_RESET_TIME = 1
 local ARMATURE_RESET_TIME = CATAPULT_LAUNCH_RESET_TIME + 0.4 -- add'l time to tension spring
-local PROJECTILE_LIFETIME = 10
 
 local PROJECTILES = {
     -- left side
@@ -205,9 +204,7 @@ function Catapult:Launch(player: Player)
             projectileTemplate:EnableTrigger()
         end
     end)
-    task.delay(PROJECTILE_LIFETIME, function()
-        launchedProjectile:Destroy()
-    end)
+    launchedProjectile:DestroyWhenSpent()
 end
 
 function Catapult:IncreaseSpringTension()
