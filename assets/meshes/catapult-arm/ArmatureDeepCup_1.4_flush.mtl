@@ -1,0 +1,23 @@
+newmtl Armature1Mtl
+Material Color
+Ka 0.151058 0.453456 0.38891
+Kd 0.151058 0.453456 0.38891
+Ke 1 1 1
+Ks 0.0130325 0.0391217 0.033553 
+
+d 1
+
+Ns 255
+
+map_Ka Armature1_diff.png
+map_Kd Armature1_diff.png
+map_d Armature1_diff.png
+
+map_Bump Armature1_nmap.png
+
+map_Ns Armature1_spec.png
+
+map_Ke Armature1_emap.png
+
+rbx_alphamode overlay
+
