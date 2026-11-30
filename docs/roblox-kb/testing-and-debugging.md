@@ -19,12 +19,20 @@
 5. State what each outcome would mean before running.
 6. Accept a fix when disabling it brings the failure back.
 7. Check that the measurement itself worked. A script that never triggered the action looks like a failed fix.
+8. Start controls from untouched state. A control run on a rig that an earlier trial altered, for example in
+   [network ownership](network-ownership.md#welding-and-ownership), is not a control.
+9. When early trials pass and later ones fail, look for state that changes late or carries over between trials, before
+   theorising about timing.
 
 ## Test design for physics
 
 - Let bodies rest for several seconds before acting on them. Acting immediately after spawning can pass while the
   mechanism is broken (see [physics](physics.md)).
 - Cover each variant that differs physically, such as materials and power levels.
+- Log the network owner of every participating part in every trial, and assert it in smoke tests. Outcomes alone can
+  pass by luck before ownership changes.
+- Measure a throw's direction soon after release. Measured at the farthest point, bounces off the ground looked like
+  aiming error.
 - Place test rigs over terrain or a floor, or objects fall out of the world.
 - Keep a smoke test for each important mechanism in the repository.
 

@@ -20,7 +20,9 @@ For changes to launching, also run `tests/launch_smoke.luau` in a Studio playtes
 
 ## Conventions
 
-- The server owns physics for the catapult arm, projectiles and targets.
-- Anything that pushes a resting part must wake it (`Projectile:Wake`).
+- The server decides every throw. `ReplicatedStorage/ThrowPath` plans it, clients draw the arm swing and flight, and
+  the server owns the projectiles and targets. Client drawing must not affect the game.
+- The server's catapult arm does not move during a throw. Only clients animate it.
+- Thrown balls ignore air resistance so that they follow the planned path.
 - Script errors do not pause the debugger; check the Studio output or logs.
 - Keep formatting-only changes in their own commits.

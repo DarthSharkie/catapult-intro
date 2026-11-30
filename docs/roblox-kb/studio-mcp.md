@@ -24,6 +24,10 @@ All **tested**:
 - If the computer is locked, the client stops rendering and prompts stop responding, while server scripts and physics
   keep running. A script can detect this by counting `RenderStepped` events. Test server-side in that state.
 - Client and server observations of server-owned physics disagreed in one set of trials. Measure on the owner.
+- From WSL2 with Studio on Windows, `open_cloud_invoke` file uploads rejected network paths to WSL files
+  (`\\wsl.localhost\...`, `\\wsl$\...` and the forward-slash form) as not absolute, even with the folder approved. A
+  Linux path passed that check but did not match an approved folder. Plan to upload from a Windows drive, or import by
+  hand.
 
 ## Cautions
 

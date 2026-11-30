@@ -57,6 +57,47 @@ unexplained. See [physics](roblox-kb/physics.md) for the other wake methods trie
 `tests/launch_smoke.luau` passes for all 8 balls and fails for all 8 with `Wake` disabled. Four launches through the
 real prompts passed before the PC was locked; the later formatting and despawn changes were tested server-side only.
 
+## The ball did not follow the aim
+
+A loaded ball stayed where it was while the swivel turned. It was resting on the arm, asleep. It is now welded to the
+arm until launch, so it cannot fall out however fast the catapult is turned. See
+[physics](roblox-kb/physics.md#carrying-a-loose-body) for the comparison with waking it instead.
+
+The first welded version threw only some balls: welding a ball with no set owner returned the arm to
+[automatic ownership](roblox-kb/network-ownership.md#welding-and-ownership) and the player took it. Release timing,
+settle delays and an unwelded control were all tried on arms in that state, so those results say nothing about them.
+The server now reclaims the arm after welding and releasing, and the smoke test checks the owner.
+
+The cup had a hole through its middle and a shallow dish. A replacement mesh with a 1.2 stud bowl curving to the rim
+is applied in Studio ([asset notes](../assets/meshes/catapult-arm/README.md)). Throws are faster and flatter with it, and
+the smoke test passes for all 8 balls.
+
+## The ball lagged behind the arm on screen
+
+With the physics launch, players saw the ball start after the arm, see
+[network ownership](roblox-kb/network-ownership.md#what-the-player-sees-when-a-server-owned-weld-breaks). Client
+simulation was rejected because throws must be accurate and resist cheating. Server Authority was considered and put
+aside: it needs place-wide settings and the launch rewritten for prediction.
+
+Throws are now planned instead of simulated (`ReplicatedStorage/ThrowPath`):
+
+- The server plans the swing and flight from power, release angle and ball mass, then releases the real ball onto that
+  path. Engine physics handles gravity, impacts and targets.
+- Each client animates the arm on a motor and draws a stand-in ball. The real ball stays hidden.
+- The physics hinge is removed at run time. The wake-up impulse and arm ownership handling are gone with it.
+- Speed and elevation were fitted by eye to the old catapult with the new cup. Release angles above 90 now have an
+  effect, which they did not before.
+- Thrown balls ignore air resistance. The place never had it enabled.
+
+### Impacts
+
+The first version drew the stand-in about as late as the replicated ball, and handed over to that ball at impact.
+Targets visibly reacted first: loose blocks started moving 0.03 to 0.12 s after the server hit, the ball replicated
+about 0.21 s late. The server now sends the ball's state after each physics step, and the client draws from those
+states, about 0.09 s behind. Over 8 throws the stand-in reached the blocks within 0.05 s of their starting to move.
+
+Not tested with network latency, with a second player, on the real target platforms or through the ProximityPrompts.
+
 ## Other changes
 
 - Saved stats are no longer overwritten after a failed load.

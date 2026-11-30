@@ -54,6 +54,29 @@ Wake the loose body, not only the mechanism.
 
 Check behaviour rather than relying on the list: `RootPriority` did not wake the body in the tests above.
 
+## Carrying a loose body
+
+**Advice**, drawn from one tested mechanism. Weld a body to the part carrying it, and destroy the weld when it should
+come free. Grouping or parenting parts only organises them; welds and joints are what make them move as one
+(**documented**: [assemblies](https://create.roblox.com/docs/physics/assemblies)).
+
+**Tested** (server-owned, 29 November 2026): a ball resting on an arm whose anchored base was rotated by setting its
+`CFrame` was left behind in 3 of 3 trials. Applying the wake-up impulse on each `CFrame` change kept it aboard for a
+60 degree turn in 2 s (2 of 2), but not for a 90 degree turn in 0.4 s (1 trial). With a `WeldConstraint` it stayed in
+place in all three. The `CFrame` rotation stood in for a drag detector, which was not driven by these tests.
+
+To throw the body, destroy the weld in the same step that releases the mechanism and wake the body. **Tested:** 8 of 8
+launches, with both parts server-owned. Mind [ownership when welding](network-ownership.md#welding-and-ownership).
+
+## Air resistance is off by default
+
+**Documented** ([Workspace.FluidForces](https://create.roblox.com/docs/reference/engine/classes/Workspace)): parts
+with `EnableFluidForces` feel aerodynamic force only when `Workspace.FluidForces` is `Experimental`, which is set in
+Studio. The default disables it, whatever `AirDensity` is.
+
+**Tested** (29 November 2026): in a place with the default setting, balls thrown at 150 and 300 studs/s landed in the
+same places with `EnableFluidForces` on and off, within 0.4% horizontally of a parabola after 2 s.
+
 ## Engine updates can break working mechanisms
 
 **Tested** that a mechanism which worked in November 2024 failed in November 2026. **Inferred** cause: Roblox

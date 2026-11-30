@@ -17,10 +17,18 @@ A file-based workflow: source files in Git are the truth, and Studio receives th
   a fresh clone. Add a placeholder such as an empty `.gitignore`.
 - **Tested:** a misspelled property name in a model JSON file (`PaddingUp` for `PaddingTop`) built without any error.
   Inspect the built place if a property seems to have no effect.
+- **Tested:** edited files reach Studio only while `rojo serve` is running and the plugin is connected. Before testing
+  a change, check a script's `Source` in Studio.
+- Connecting the plugin during a playtest failed with "Http requests can only be executed by game server"; it connected
+  after the playtest stopped. **Inferred** cause.
 - **Tested:** live sync could not apply every property (`ChatVersion`). Verify both the build and the open place.
 - **Documented** ([changelog](https://github.com/rojo-rbx/rojo/blob/master/CHANGELOG.md)): 7.7 added
   `rojo syncback`, which writes a place file's contents back into the project. **Unverified** here.
 - **Advice:** keep the CLI and Studio plugin versions matched.
+
+- Save Studio-made model changes to their file before reconnecting live sync. In one case (29 November 2026) a model
+  saved after reconnecting had the new mesh but an attachment back at its old position. **Inferred:** the reconnect
+  restored the properties it could write and left the mesh. Compare the saved file with what you intended.
 
 ## Inspecting places and models with Lune
 
@@ -36,6 +44,12 @@ print(game:GetService("Lighting").LightingStyle)
 ```
 
 Lune can also load a module with mocked services through `@lune/luau`, to test logic without the engine.
+
+## Mesh import
+
+- **Tested** (one GLB, 29 November 2026): the 3D Importer, with its settings as the user had them, produced a mesh turned
+  180 degrees about the vertical axis compared with the file. Its size matched. Check orientation against an asymmetric
+  feature, and bake the correction into the file when replacing the mesh on an existing part.
 
 ## Type checking and editor setup
 
