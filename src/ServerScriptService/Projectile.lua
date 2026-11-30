@@ -1,9 +1,6 @@
 local Workspace = game:GetService("Workspace")
 local ServerStorage = game:GetService("ServerStorage")
 
--- studs/s, negligible next to the speed of a launch
-local WAKE_SPEED = 2
-
 -- a launched payload is spent once it has stayed below REST_SPEED (studs/s) for REST_TIME (s)
 local REST_SPEED = 2
 local REST_TIME = 1.5
@@ -17,7 +14,7 @@ export type Type = {
     SetTrigger: ((Type, Player) -> nil) -> nil,
     EnableTrigger: () -> nil,
     DisableTrigger: () -> nil,
-    Wake: () -> nil,
+    Throw: (Vector3, Vector3, { BasePart }) -> nil,
     DestroyWhenSpent: () -> nil,
     Destroy: () -> nil,
 }
@@ -80,7 +77,8 @@ function Projectile:DisableTrigger()
     self.Instance.ProximityPrompt.Enabled = false
 end
 
-function Projectile.launchable(projectile: Type, cframe: CFrame, unloadFn): Type
+-- A copy of the projectile, welded to the carrier until released so that it moves with it
+function Projectile.launchable(projectile: Type, cframe: CFrame, carrier: BasePart, unloadFn): Type
     local p = Projectile.clone(projectile)
     p.Instance.Anchored = false
     p.Instance:PivotTo(cframe)
@@ -90,15 +88,32 @@ function Projectile.launchable(projectile: Type, cframe: CFrame, unloadFn): Type
     prompt.Triggered:Connect(unloadFn)
 
     p.Instance.Parent = Workspace.ActiveProjectiles
-    -- same owner as the catapult arm which throws it
-    p.Instance:SetNetworkOwner(nil)
+
+    p.weld = Instance.new("WeldConstraint")
+    p.weld.Part0 = carrier
+    p.weld.Part1 = p.Instance
+    p.weld.Parent = p.Instance
     return p
 end
 
--- A payload resting on the catapult arm falls asleep, and then holds the arm still even once
--- the motor releases it.  A small impulse wakes the payload.
-function Projectile:Wake()
-    self.Instance:ApplyImpulse(Vector3.yAxis * self.Instance.AssemblyMass * WAKE_SPEED)
+-- Free the projectile from its carrier and send it flying from position.  It passes through the
+-- parts to avoid, which belong to whatever threw it.
+function Projectile:Throw(position: Vector3, velocity: Vector3, avoid: { BasePart })
+    local ball = self.Instance
+    self.weld:Destroy()
+    for _, part in avoid do
+        local noCollision = Instance.new("NoCollisionConstraint")
+        noCollision.Part0 = ball
+        noCollision.Part1 = part
+        noCollision.Parent = ball
+    end
+    -- air resistance would take it off the path which the clients draw
+    ball.EnableFluidForces = false
+    ball.CFrame = CFrame.new(position)
+    -- the server decides what the projectile hits
+    ball:SetNetworkOwner(nil)
+    ball.AssemblyAngularVelocity = Vector3.zero
+    ball.AssemblyLinearVelocity = velocity
 end
 
 function Projectile:DestroyWhenSpent()

@@ -19,6 +19,15 @@
       "$className": "ServerStorage",
       "$path": "src/ServerStorage"
     },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$ignoreUnknownInstances": true,
+        "$path": "src/StarterPlayer/StarterPlayerScripts"
+      }
+    },
     "TextChatService": {
       "$className": "TextChatService",
       "$path": "src/TextChatService",
